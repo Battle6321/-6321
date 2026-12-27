@@ -496,7 +496,7 @@ button.ghost:hover { border-color: rgba(246, 220, 171, .4); color: #fff3da; }
   transform: translateX(-50%);
   border-radius: 50%;
   background:
-    radial-gradient(ellipse 62% 54% at 50% 66%, rgba(2, 6, 14, .74) 0%, rgba(2, 6, 14, .44) 54%, rgba(2, 6, 14, 0) 84%),
+    radial-gradient(ellipse 62% 54% at 50% 66%, rgba(2, 6, 14, .76) 0%, rgba(2, 6, 14, .44) 54%, rgba(2, 6, 14, 0) 84%),
     radial-gradient(ellipse at center, rgba(var(--gift-rgb, 245, 212, 156), .26) 0%, rgba(var(--gift-rgb, 245, 212, 156), .09) 46%, transparent 78%);
   pointer-events: none;
   animation: gift-glow 3.4s ease-in-out infinite;
@@ -1474,9 +1474,9 @@ duration: 9.0
 
 // 「鹿影」飞行时间轴 + 消失后的满天飘雪与流星雨
 snowShow: {
-duration: 14.5,
+duration: 16.0,
 snowRamp: 1.4,
-snowHoldEnd: 10.5,
+snowHoldEnd: 12.0,
 snowFall: 4.0
 },
 
@@ -5125,7 +5125,7 @@ points[i + 7] = rand();
 }
 
 // 2) 额外新增 18,000 颗层间空隙过渡微粒（收在主枝轮廓以内、柔和低透，只填缝不抢戏）
-for (let i = mainCount * 8; i < points.length; i += 8) {
+for (let i = mainCount * 8; i < (mainCount + bridgeCount) * 8; i += 8) {
 const baseT = Math.min(tiers - 2, Math.floor((tiers - 1) * Math.pow(rand(), .62)));
 const h0 = 0.065 + (baseT / (tiers - 1)) * 0.87;
 const h1 = 0.065 + ((baseT + 1) / (tiers - 1)) * 0.87;
@@ -5914,7 +5914,7 @@ gl.uniform4f(clock, t, 0, pull, alpha);
 gl.uniform4f(orbit, camera?.yaw || 0, tall, ring, surge);
 gl.uniform1f(ratio, scale * Night.clamp(h / 860, .79, 1.31));
 gl.uniform3f(pigment, hue[0] / 255, hue[1] / 255, hue[2] / 255);
-const count = Math.floor(Math.min(cap || 160000, Night.clamp(w / h * 92000, 96000, 160000)));
+const count = Math.floor(Math.min(cap || 160000, Night.clamp(w / h * 110000, 96000, 160000)));
 gl.drawArrays(gl.POINTS, 0, count);
 const range = h * strip / ph;
 ctx.drawImage(c, 0, h - range, w, range);
@@ -6400,8 +6400,8 @@ const coreC = document.createElement('canvas');
 coreC.width = 160; coreC.height = 160;
 const cg2 = coreC.getContext('2d');
 cg2.imageSmoothingEnabled = true;
-cg2.drawImage(near.c, 0, 0, 128, 128);
-cg2.drawImage(far.c, 0, 0, 128, 128);
+cg2.drawImage(near.c, 0, 0, 160, 160);
+cg2.drawImage(far.c, 0, 0, 160, 160);
 const core = document.createElement('canvas');
 core.width = TS; core.height = TS;
 const cg3 = core.getContext('2d');
@@ -6505,16 +6505,14 @@ const breathe = 1 + 0.006 * Math.sin(t * 0.75 + d.ph);
 const iceSpr = sprite(ICE);
 const goldSpr = sprite(GOLD);
 
-// ① 星雾柔影（双层）：锁死绝美鹿姿剪影，给躯干以星光质量
+// ① 极薄星雾柔影（合计 0.09–0.13）：轻托鹿姿轮廓而不抢针尖星沙通透感
 ctx.save();
-ctx.globalAlpha = (0.130 + 0.025 * Math.sin(t * 0.62 + d.ph)) * masterA * breathe;
+ctx.globalAlpha = (0.056 + 0.014 * Math.sin(t * 0.62 + d.ph)) * masterA * breathe;
 ctx.translate(d.x, footY);
 ctx.scale(dir * k * breathe, k * breathe);
 ctx.translate(-tpl.cx, -tpl.footY);
 ctx.drawImage(tpl.mist, 0, 0);
-ctx.globalAlpha = 0.085 * masterA * breathe;
-ctx.drawImage(tpl.mist, 0, 0);
-ctx.globalAlpha = 0.145 * masterA * breathe;
+ctx.globalAlpha = 0.054 * masterA * breathe;
 ctx.drawImage(tpl.core, 0, 0);
 ctx.restore();
 
@@ -6573,7 +6571,7 @@ Night.glint(ctx, tipX, tipY, 2.4, [255, 242, 214],
 for (let k2 = 0; k2 < 8; k2++) {
 const u = (t * (0.085 + (k2 % 3) * 0.018) + k2 * 0.163 + d.id * 0.19) % 1;
 const lx = tpl.tip.u + (k2 % 3 - 1) * 0.024 + Math.sin(u * 5.2 + k2) * 0.016;
-const lv = tpl.tip.v - u * 0.26;
+const lv = tpl.tip.v + u * 0.26;
 const X = d.x + lx * H * dir;
 const Y = footY - lv * H;
 const env = Math.sin(u * Math.PI);
@@ -6760,7 +6758,7 @@ ctx.scale(1.5, 1.5);
 ctx.lineCap = 'round';
 ctx.lineJoin = 'round';
 
-const SEG = [[2.5, 20, 1.5], [20, 40, 1.3], [40, 60, 1.1]];
+const SEG = [[2.5, 20, 1.4], [20, 40, 1.28], [40, 60, 1.1]];
 const BR = [
 [14, 16.5, 0.95], [24, 14.0, 0.92], [33.5, 11.5, 0.86],
 [43, 9.0, 0.78], [51, 6.6, 0.70]
@@ -6895,7 +6893,7 @@ const C60 = 0.5, S60 = 0.8660254;
 for (let k = 0; k < 6; k++) {
 ctx.save();
 ctx.rotate((k * Math.PI) / 3);
-strokePair(ctx, (g) => { g.moveTo(2.5, 0); g.lineTo(60, 0); }, 1.45, 0.10, 0.95);
+strokePair(ctx, (g) => { g.moveTo(2.5, 0); g.lineTo(60, 0); }, 1.38, 0.10, 0.95);
 strokePair(ctx, (g) => { g.moveTo(34, 0); g.lineTo(60, 0); }, 1.10, 0.08, 0.92);
 // 5 对严格 60° 平行羽枝：0.95 → 0.65px，永久保留镂空水道
 for (let j = 0; j < 5; j++) {
@@ -6932,7 +6930,7 @@ return c;
 }
 
 // 真柔焦 Bokeh：严格平滑高斯衰减 0.0→0.55 / 0.35→0.30 / 0.70→0.08 / 1.0→0，彻底消灭硬边圆饼
-function drawLaceSprite(){const c=makeCanvas(SPRITE),ctx=c.getContext('2d');paintSnowBase(ctx);ctx.save();ctx.translate(HALF,HALF);ctx.scale(1.5,1.5);ctx.lineCap='round';ctx.lineJoin='round';const C60=.5,S60=.8660254;for(let k=0;k<6;k++){ctx.save();ctx.rotate(k*Math.PI/3);strokePair(ctx,g=>{g.moveTo(3,0);g.lineTo(59,0);},1.25,.09,.96);for(const[bx,len,lw]of[[15,13,.82],[27,17,.86],[39,13,.76],[49,8.5,.68]])for(const s of[-1,1]){strokePair(ctx,g=>{g.moveTo(bx,0);g.lineTo(bx+len*C60,s*len*S60);},lw,.07,.90);strokePair(ctx,g=>{g.moveTo(bx+len*.55*C60,s*len*.55*S60);g.lineTo(bx+len*.55*C60+5.2,s*len*.55*S60);},.65,.06,.84);}ctx.restore();}strokePair(ctx,g=>{for(let k=0;k<6;k++){const a=k*Math.PI/3;k?g.lineTo(Math.cos(a)*14,Math.sin(a)*14):g.moveTo(14,0);}g.closePath();},.78,.07,.90);ctx.restore();return c;}
+function drawLaceSprite(){const c=makeCanvas(SPRITE),ctx=c.getContext('2d');paintSnowBase(ctx);ctx.save();ctx.translate(HALF,HALF);ctx.scale(1.5,1.5);ctx.lineCap='round';ctx.lineJoin='round';const C60=.5,S60=.8660254;for(let k=0;k<6;k++){ctx.save();ctx.rotate(k*Math.PI/3);strokePair(ctx,g=>{g.moveTo(3,0);g.lineTo(59,0);},1.25,.09,.96);for(const[bx,len,lw]of[[15,13,.82],[27,17,.86],[39,13,.76],[49,8.5,.68]])for(const s of[-1,1]){strokePair(ctx,g=>{g.moveTo(bx,0);g.lineTo(bx+len*C60,s*len*S60);},lw,.07,.90);strokePair(ctx,g=>{g.moveTo(bx+len*.55*C60,s*len*.55*S60);g.lineTo(bx+len*.55*C60+5.2,s*len*.55*S60);},.65,.06,.84);}ctx.restore();}strokePair(ctx,g=>{for(let k=0;k<6;k++){const a=k*Math.PI/3;k?g.lineTo(Math.cos(a)*14,Math.sin(a)*14):g.moveTo(14,0);}g.closePath();},.78,.07,.90);ctx.fillStyle='rgba(255,255,255,0.92)';ctx.beginPath();ctx.arc(0,0,2.2,0,TAU);ctx.fill();ctx.restore();return c;}
 function drawBokehSprite(warm) {
 const c = makeCanvas(SPRITE);
 const ctx = c.getContext('2d');
@@ -7043,7 +7041,7 @@ farSnow.push({
 x: hash(i * 3.1 + 1) * 1.24 - 0.12,
 y: hash(i * 7.7 + 2) * 1.15,
 sp: 9 + hash(i * 5.3 + 3) * 9,
-r: 0.4 + hash(i * 9.1 + 4) * 0.5,
+r: 0.4 + hash(i * 9.1 + 4) * 0.45,
 ph: hash(i * 11.7 + 5) * TAU,
 a: 0.16 + hash(i * 13.3 + 6) * 0.16
 });
@@ -7055,7 +7053,7 @@ airMicro.push({
 x: hash(i * 2.9 + 101) * 1.22 - 0.11,
 y: hash(i * 4.3 + 102) * 1.18,
 sp: 16 + hash(i * 6.1 + 103) * 16,
-r: 1.0 + hash(i * 8.7 + 104) * 1.4,
+r: 0.9 + hash(i * 8.7 + 104) * 1.2,
 ph: hash(i * 12.3 + 105) * TAU,
 a: 0.15 + hash(i * 14.9 + 106) * 0.21
 });
@@ -7098,7 +7096,7 @@ y: hash(i * 7.9 + 402) * 1.22,
 sp: 54 + hash(i * 9.7 + 403) * 38,
 sz: 18 + hash(i * 11.3 + 404) * 22,
 ph: hash(i * 13.9 + 405) * TAU,
-a: 0.03 + hash(i * 17.1 + 406) * 0.06,
+a: 0.03 + hash(i * 17.1 + 406) * 0.055,
 sway: 12 + hash(i * 19.3 + 407) * 16,
 swSp: 0.38 + hash(i * 21.7 + 408) * 0.38
 });
@@ -7161,14 +7159,14 @@ let k = 1;
 const hero = b.hero || (Night.heroBounds ? Night.heroBounds(w, h) : null);
 if (hero && hero.bottom) {
 const band = 1 - smooth(hero.bottom + 12, hero.bottom + 32, y);
-k *= 1 - 0.72 * band;
+k *= 1 - 0.75 * band;
 }
 const tall = b.tall || h * 0.58;
 const cx = b.cx != null ? b.cx : w * 0.5;
 const topY = b.top != null ? b.top : (b.base - tall);
 if (y > topY - 34 && y < (b.base || h)) {
 const band = smooth(tall * 0.26, tall * 0.18, Math.abs(x - cx));
-k *= 1 - 0.58 * band;
+k *= 1 - 0.60 * band;
 }
 return k;
 }
@@ -7292,7 +7290,7 @@ const crystalGate = smooth(0.02, 0.34, sb);
 let cCrystal = 0;
 if (crystalGate > 0.004) {
 for (let i = 0; i < crystals.length; i++) {
-const slotW = clamp(36 * crystalGate - i, 0, 1);
+const slotW = clamp(44 * crystalGate - i, 0, 1);
 if (slotW <= 0.005) continue;
 const c = crystals[i];
 const y = wrapSpan(c.y * spanY + c.sp * t, spanY) - 40;
@@ -7329,7 +7327,7 @@ const bokehGate = smooth(0.04, 0.38, sb);
 let cBokeh = 0;
 if (bokehGate > 0.004) {
 for (let i = 0; i < bokeh.length; i++) {
-const slotW = clamp(10 * bokehGate - i, 0, 1);
+const slotW = clamp(12 * bokehGate - i, 0, 1);
 if (slotW <= 0.005) continue;
 const bk = bokeh[i];
 const y = wrapSpan(bk.y * spanY + bk.sp * t, spanY) - 40;
@@ -7760,7 +7758,7 @@ const VS_SRC = [
 
 // 幕墙微粒子标记：aTint < 0 表示墙体内部低亮度柔光粒子（tintMix 取 -aTint）
 '  float tintAmt = aTint;',
-'  if (aTint < -0.01) { tintAmt = -aTint; kindAlpha = 0.038; }',
+'  if (aTint < -0.01) { tintAmt = -aTint; kindAlpha = 0.030; }',
 '  if (aTint >= -0.01 && aTint < 0.0) { tintAmt = 0.0; }',
 
 // 墙体 vs 金色固定色：tintAmt 越高越混 uThemeColor 与冰蓝
@@ -7899,7 +7897,7 @@ const CORE_FS = [
 'void main() {',
 '  float d = length(vUv);',
 '  if (d > 1.0) discard;',
-'  float a = mix(0.84, 0.56, smoothstep(0.18, 0.78, d));',
+'  float a = mix(0.85, 0.58, smoothstep(0.18, 0.78, d));',
 '  a *= 1.0 - smoothstep(0.78, 1.0, d);',
 '  vec3 col = vec3(3.0, 9.0, 20.0) / 255.0;',
 '  gl_FragColor = vec4(col * a, a);',
@@ -7983,7 +7981,7 @@ const t = rnd();
 const jx = (rnd() + rnd() - 1) * 0.007, jy = (rnd() + rnd() - 1) * 0.007, jz = (rnd() + rnd() - 1) * 0.007;
 const hot = rnd() < 0.16;
 push(ed.a[0] + (ed.b[0] - ed.a[0]) * t + jx, ed.a[1] + (ed.b[1] - ed.a[1]) * t + jy, ed.a[2] + (ed.b[2] - ed.a[2]) * t + jz,
-ed.part, 0, hot ? 1.0 : 0.86, hot ? 1.0 : 0.93, hot ? 1.0 : 1.0, hot ? 1.55 : 1.45, hot ? 0.62 : 0.40);
+ed.part, 0, hot ? 1.0 : 0.86, hot ? 1.0 : 0.93, hot ? 1.0 : 1.0, hot ? 1.48 : 1.28, hot ? 0.62 : 0.40);
 }
 for (let i = edgeMainN; i < qEdge; i++) {
 // 内倒角细棱或棱角碎星（沿各角向内偏移 0.035）
@@ -8201,7 +8199,7 @@ push(xx, by, zz, 1, 0, 1.0 * sh, 0.79 * sh, 0.45 * sh, 1.14, 0.30);
 }
 
 // ---- Layer 5：金色光核喷泉（part=2）+ 环绕星尘（part=3） ----
-const qFountain = Math.floor(qCore * (1100 / 1500));
+const qFountain = Math.round(qCore * (2200 / 3500));
 for (let k = 0; k < qFountain; k++) {
 const a = rnd() * TAU;
 push(Math.cos(a), rnd(), Math.sin(a), 2, 0, 1.0, 0.80, 0.40, 1.55 + rnd() * 1.05, 0.6);
@@ -8632,9 +8630,9 @@ ctx.globalCompositeOperation = 'source-over';
 ctx.translate(cxCss, cyCss);
 ctx.scale(1, coreRy / coreRx);
 const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, coreRx);
-coreGrad.addColorStop(0, 'rgba(3, 9, 20, 0.84)');
-coreGrad.addColorStop(0.5, 'rgba(3, 9, 20, 0.70)');
-coreGrad.addColorStop(0.78, 'rgba(3, 9, 20, 0.56)');
+coreGrad.addColorStop(0, 'rgba(3, 9, 20, 0.85)');
+coreGrad.addColorStop(0.5, 'rgba(3, 9, 20, 0.72)');
+coreGrad.addColorStop(0.78, 'rgba(3, 9, 20, 0.58)');
 coreGrad.addColorStop(1, 'rgba(3, 9, 20, 0)');
 ctx.fillStyle = coreGrad;
 ctx.beginPath();
@@ -8717,8 +8715,8 @@ const sy = cyCss - (y2 - lookShift) * pxUnit * fScale;
 let bf = (z2 + 1.45) / 1.90;
 bf = bf < 0 ? 0 : (bf > 1 ? 1 : bf);
 bf = bf * bf * (3 - 2 * bf);
-const backMul = 0.24 + 0.76 * bf;
-const sizeMul = 0.72 + 0.28 * bf;
+const backMul = 0.22 + 0.78 * bf;
+const sizeMul = 0.70 + 0.30 * bf;
 alpha *= 0.80 + 0.20 * Math.sin(time * (1.8 + seed * 2.5) + seed * 53);
 const isWall = tintRaw < -0.01;
 const isFountain = Math.abs(part - 2) < 0.25;
@@ -9452,8 +9450,26 @@ ctx.imageSmoothingQuality = 'high';
 ctx.drawImage(spr, -dim * 0.5, -dim * 0.5, dim, dim);
 ctx.restore();
 
-// 随视角转动偶发的玻璃高光星芒闪烁
+// 随视角转动偶发的玻璃扫光与星芒闪烁
 if (isFront) {
+const sweepWave = Math.sin(s.time * 1.15 + o.phase * 2.3 + s.angle * 1.8);
+if (sweepWave > 0.35) {
+const sw = (sweepWave - 0.35) / 0.65;
+const sx = (-0.55 + sw * 1.10) * r;
+ctx.save();
+ctx.globalCompositeOperation = 'lighter';
+ctx.translate(pt.x, pt.y);
+ctx.rotate(sway - 0.42);
+const sg = ctx.createLinearGradient(sx - r * 0.36, 0, sx + r * 0.36, 0);
+sg.addColorStop(0, 'rgba(255,250,236,0)');
+sg.addColorStop(0.5, 'rgba(255,250,236,' + (alpha * Math.sin(sw * Math.PI) * 0.32).toFixed(3) + ')');
+sg.addColorStop(1, 'rgba(255,250,236,0)');
+ctx.fillStyle = sg;
+ctx.beginPath();
+ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+ctx.fill();
+ctx.restore();
+}
 const twinkle = Math.pow(0.5 + 0.5 * Math.sin(s.time * 1.85 + o.phase * 3.1 + s.angle * 2.5), 14);
 if (twinkle > 0.25) {
 ctx.save();
